@@ -55,7 +55,10 @@ BODY() { cat /tmp/_body; }
 # Reads from Mailpit the verification token sent to $1 and confirms it via the API.
 verify_email() {
   local email="$1" id token
-  id=$(curl -s "$MAILPIT_URL/api/v1/search?query=to:$email" | jq -r '.messages[0].ID // empty')
+  # Filtered by subject: the duplicate registration also sends a notice to the same address.
+  id=$(curl -s -G "$MAILPIT_URL/api/v1/search" \
+    --data-urlencode "query=to:$email subject:\"Confirm your email address\"" |
+    jq -r '.messages[0].ID // empty')
   [[ -n "$id" ]] || { echo ""; return 1; }
   token=$(curl -s "$MAILPIT_URL/api/v1/message/$id" | jq -r '.Text' | grep -o 'token=[^[:space:]]*' | head -1 | cut -d= -f2)
   [[ -n "$token" ]] || { echo ""; return 1; }

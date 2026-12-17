@@ -3,9 +3,11 @@
  * for "non-existent user", "wrong password" and "Google-only account"; uniform
  * registration for both a new and an already registered email.
  */
-// "Real" bcrypt cost high enough to make the timing difference measurable;
+// "Real" bcrypt cost, high enough for hashing to dominate the response time: a new
+// registration also writes to the database, which is slow on a CI disk and would
+// otherwise skew the timing ratio.
 // per-account lock disabled (many failed attempts are made on purpose here).
-process.env.BCRYPT_ROUNDS = '10';
+process.env.BCRYPT_ROUNDS = '12';
 process.env.LOGIN_MAX_FAILED_ATTEMPTS = '100000';
 
 import { createHarness, Harness } from './support/harness';
